@@ -5,9 +5,16 @@ const XMLParser = require("xml-parser");
 const functions = require("./../structure/functions.js");
 const matchmaker = require("./matchmaker.js");
 
-const port = 80;
+const port = Number(process.env.LAWIN_XMPP_PORT || 80);
+const localOnly = process.env.LAWIN_LOCAL_ONLY === "1";
+const localOptions = localOnly ? {
+    // On macOS a non-root process can listen on wildcard port 80. Reject LAN clients before upgrading.
+    host: "0.0.0.0",
+    verifyClient: ({ req }) => req.socket.remoteAddress === "127.0.0.1"
+} : {};
 
-const wss = new WebSocket({ port: port }, () => console.log("XMPP and Matchmaker started listening on port", port));
+const wss = new WebSocket({ port, ...localOptions }, () => console.log("XMPP and Matchmaker started listening on port", port));
+module.exports = wss;
 wss.on("error", (err) => {
     console.log("XMPP and Matchmaker \x1b[31mFAILED\x1b[0m to start hosting.");
 })

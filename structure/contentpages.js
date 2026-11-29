@@ -55,6 +55,11 @@ express.get("/content/api/pages/fortnite-game/seasonpasses", async (req, res) =>
 })
 
 express.get("/content/api/pages/*", async (req, res) => {
+    if (process.env.LAWIN_SKIP_STARTUP_NEWS === "1" &&
+        req.path === "/content/api/pages/fortnite-game" &&
+        /Release-4\.5(?:-|\b)/i.test(req.get("User-Agent") || "")) {
+        return res.status(404).json({ errorMessage: "Startup news is unavailable for this local session" });
+    }
     const contentpages = functions.getContentPages(req);
 
     res.json(contentpages)

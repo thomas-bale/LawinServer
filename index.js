@@ -25,8 +25,19 @@ express.use(require("./structure/matchmaking.js"));
 express.use(require("./structure/cloudstorage.js"));
 express.use(require("./structure/mcp.js"));
 
-const port = process.env.PORT || 3551;
-express.listen(port, () => {
+const port = Number(process.env.PORT || 3551);
+const localOnly = process.env.LAWIN_LOCAL_ONLY === "1";
+if (localOnly) {
+    express.get("/local/health", (_req, res) => {
+        res.json({
+            service: "lawin-local", cosmetics: process.env.LAWIN_LOCKER_MODE || "all",
+            instance: process.env.LAWIN_INSTANCE, pid: process.pid,
+            ready: Boolean(require("./structure/xmpp.js").address())
+        });
+    });
+}
+
+express.listen(port, localOnly ? "127.0.0.1" : undefined, () => {
     console.log("LawinServer started listening on port", port);
 
     require("./structure/xmpp.js");
