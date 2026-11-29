@@ -6,6 +6,17 @@
 </div>
 <br>
 
+## Local setup on macOS
+
+Install Node.js 20 or newer and have a working Reboot Launcher `.app` and a Fortnite build already installed. Double-click `Setup Reboot.command` to start LawinServer and open Reboot. On the first run, enter the path to the launcher and choose a locker mode. The setup saves these choices under `~/Library/Application Support/Lawin Local Reboot` and reuses the backend if it's already running.
+
+In Reboot, select **Local** as the backend, with `127.0.0.1:3551`, and select your installed build. Use **Launch Fortnite** and then **Start server** if you want to host.
+
+- **All** serves LawinServer's complete local locker. The game can only display items supported by the installed build.
+- **Current** shows Battle Royale cosmetics introduced in the connected season. The first run fetches item IDs and season metadata from Fortnite-API and caches them locally. Items without season metadata are hidden in this mode. Switching modes preserves the saved locker.
+
+Close Fortnite before changing the mode. Run `./'Setup Reboot.command' --cosmetics current` or `./'Setup Reboot.command' --cosmetics all` from the repo. The setup applies to local Reboot profiles and uses the assets already present in the installed game.
+
 ## Credits
 | Name | Contributions |
 | --------------- | ----------- |

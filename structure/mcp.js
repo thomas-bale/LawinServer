@@ -5,6 +5,7 @@ const path = require("path");
 const iniparser = require("ini");
 const config = iniparser.parse(fs.readFileSync(path.join(__dirname, "..", "Config", "config.ini")).toString());
 const functions = require("./functions.js");
+const { createLockerScope } = require("./locker-scope.js");
 const catalog = functions.getItemShop();
 
 express.use((req, res, next) => {
@@ -45,6 +46,10 @@ express.use((req, res, next) => {
 
     return next();
 });
+
+express.use("/fortnite/api/game/v2/profile", createLockerScope(
+    process.env.LAWIN_LOCKER_MODE ?? "all", process.env.LAWIN_COSMETIC_INDEX
+));
 
 // Set support a creator code
 express.post("/fortnite/api/game/v2/profile/*/client/SetAffiliateName", async (req, res) => {
